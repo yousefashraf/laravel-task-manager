@@ -145,13 +145,39 @@ class TaskAuthorizationTest extends TestCase
         $this->assertSame('pending', $task->fresh()->status);
     }
 
-    public function test_regular_users_cannot_list_create_or_edit_tasks(): void
+    public function test_managers_can_list_all_tasks(): void
+    {
+        $this->task();
+        $this->task(['user_id' => $this->otherUser->id]);
+        Passport::actingAs($this->manager);
+
+        $this->getJson('/api/tasks')->assertOk()->assertJsonCount(2);
+    }
+
+    public function test_regular_users_only_list_their_own_tasks(): void
+    {
+        $own = $this->task();
+        $this->task(['user_id' => $this->otherUser->id]);
+        $this->task(['user_id' => null]);
+        Passport::actingAs($this->assignee);
+
+        $this->getJson('/api/tasks')->assertOk()->assertJsonCount(1)->assertJsonPath('0.id', $own->id);
+    }
+
+    public function test_regular_users_cannot_list_other_users_tasks_with_a_filter(): void
+    {
+        $this->task(['user_id' => $this->otherUser->id]);
+        Passport::actingAs($this->assignee);
+
+        $this->getJson("/api/tasks?assigned_user={$this->otherUser->id}")->assertOk()->assertJsonCount(0);
+    }
+
+    public function test_regular_users_cannot_create_or_edit_tasks(): void
     {
         $task = $this->task();
         $dependency = $this->task(['title' => 'Collect data']);
         Passport::actingAs($this->assignee);
 
-        $this->getJson('/api/tasks')->assertForbidden();
         $this->postJson('/api/tasks', ['title' => 'New'])->assertForbidden();
         $this->putJson("/api/tasks/{$task->id}", ['title' => 'Changed'])->assertForbidden();
         $this->postJson("/api/tasks/{$task->id}/dependencies", ['dependency_id' => $dependency->id])->assertForbidden();
