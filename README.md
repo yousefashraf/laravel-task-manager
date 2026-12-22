@@ -1,6 +1,8 @@
 
 # Task Management System API
 
+[![Tests](https://github.com/yousefashraf/laravel-task-manager/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yousefashraf/laravel-task-manager/actions/workflows/tests.yml)
+
 This is a RESTful API built with Laravel 12 for managing tasks with role-based access control.
 
 ## Features
@@ -8,7 +10,7 @@ This is a RESTful API built with Laravel 12 for managing tasks with role-based a
 - **Role-based access control** using Spatie Permissions
 - **Task management** (create, update, assign, status update)
 - Managers can **create**, **update**, and **assign tasks**
-- Users can **view** and **update** the status of assigned tasks
+- Users can **list**, **view** and **update the status** of tasks assigned to them
 
 ## Installation
 
@@ -42,6 +44,14 @@ This is a RESTful API built with Laravel 12 for managing tasks with role-based a
    ```sh
    php artisan migrate --seed
    ```
+
+## Running the Tests
+
+Tests use an in-memory SQLite database:
+
+```sh
+php artisan test
+```
 
 ## Obtaining OAuth Token for Testing
 
