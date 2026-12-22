@@ -53,9 +53,9 @@ class TaskController extends Controller
         // Create the task
         $task = Task::create([
             'title' => $validated['title'],
-            'description' => $validated['description'],
-            'due_date' => $validated['due_date'],
-            'user_id' => $validated['assigned_user_id'],
+            'description' => $validated['description'] ?? null,
+            'due_date' => $validated['due_date'] ?? null,
+            'user_id' => $validated['assigned_user_id'] ?? null,
             'created_by' => Auth::id() // Use the logged-in user ID for created_by
         ]);
 
@@ -67,7 +67,7 @@ class TaskController extends Controller
      */
     public function show($task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
 
         $this->authorize('view', $task); // Ensure the user can view the task (check ownership or role)
 
@@ -79,7 +79,7 @@ class TaskController extends Controller
      */
     public function update(Request $request, $task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
 
         $this->authorize('update', $task); // Only managers can update tasks
 
@@ -90,6 +90,11 @@ class TaskController extends Controller
             'due_date' => 'sometimes|nullable|date',
             'assigned_user_id' => 'sometimes|nullable|exists:users,id'
         ]);
+
+        if (array_key_exists('assigned_user_id', $validated)) {
+            $validated['user_id'] = $validated['assigned_user_id'];
+            unset($validated['assigned_user_id']);
+        }
 
         // Update the task with validated data
         $task->update($validated);
@@ -102,7 +107,9 @@ class TaskController extends Controller
      */
     public function assign(Request $request, $task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
+
+        $this->authorize('assign', $task); // Only managers can assign tasks
 
         // Ensure that the 'assigned_user_id' is passed in the request
         $assignedUserId = $request->input('assigned_user_id');
@@ -131,7 +138,7 @@ class TaskController extends Controller
      */
     public function updateStatus(Request $request, $task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
 
         $this->authorize('updateStatus', $task); // Ensure the user can update the status
 
@@ -160,7 +167,7 @@ class TaskController extends Controller
      */
     public function addDependency(Request $request, $task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
 
         $this->authorize('update', $task); // Only managers can add dependencies
 
@@ -184,7 +191,7 @@ class TaskController extends Controller
      */
     public function removeDependency(Request $request, $task)
     {
-        $task = Task::find($task);
+        $task = Task::findOrFail($task);
 
         $this->authorize('update', $task); // Only managers can remove dependencies
 

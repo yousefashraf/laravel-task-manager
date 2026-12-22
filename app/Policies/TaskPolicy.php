@@ -21,7 +21,7 @@ class TaskPolicy
      */
     public function view(User $user, Task $task): bool
     {
-        return $user->hasPermissionTo('task.view', 'api') && ($user->hasRole('manager', 'api') || $user->id === $task->assigned_to);
+        return $user->hasPermissionTo('task.view', 'api') && $this->isManagerOrAssignee($user, $task);
     }
 
     /**
@@ -53,7 +53,7 @@ class TaskPolicy
      */
     public function updateStatus(User $user, Task $task): bool
     {
-        return $user->hasPermissionTo('task.status.update', 'api');
+        return $user->hasPermissionTo('task.status.update', 'api') && $this->isManagerOrAssignee($user, $task);
     }
 
     /**
@@ -62,5 +62,10 @@ class TaskPolicy
     public function forceDelete(User $user, Task $task): bool
     {
         return false;
+    }
+
+    private function isManagerOrAssignee(User $user, Task $task): bool
+    {
+        return $user->hasRole('manager', 'api') || $user->id === $task->user_id;
     }
 }
