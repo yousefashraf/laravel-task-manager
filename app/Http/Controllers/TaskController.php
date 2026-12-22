@@ -20,6 +20,11 @@ class TaskController extends Controller
 
         $tasks = Task::query();
 
+        // Regular users only see tasks assigned to them
+        if (! $request->user()->hasRole('manager', 'api')) {
+            $tasks->where('user_id', $request->user()->id);
+        }
+
         if ($request->has('status')) {
             $tasks->where('status', $request->status);
         }

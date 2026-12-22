@@ -13,7 +13,7 @@ class TaskPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('manager');
+        return $user->hasPermissionTo('task.view', 'api');
     }
 
     /**
